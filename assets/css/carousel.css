@@ -1,0 +1,183 @@
+/* =====================================================
+   OpenVault Mobile Carousel — Frontend Styles
+   ===================================================== */
+
+/* ── Desktop: arrows, dots hidden ─────────────────────── */
+.emc-arrow,
+.emc-dots {
+    display: none !important;
+}
+
+/* =====================================================
+   SHARED MOBILE STYLES (applied via JS class .emc-active)
+   ===================================================== */
+
+/* Wrapper — lateral padding so arrows don't overlap content */
+.emc-container {
+    position: relative !important;
+    width: 100% !important;
+    padding: var(--emc-padding, 0) var(--emc-arrow-margin, 24px) !important;
+    box-sizing: border-box !important;
+}
+.emc-container.emc-no-arrows {
+    padding-left: var(--emc-padding, 0) !important;
+    padding-right: var(--emc-padding, 0) !important;
+}
+
+/* Carousel scroll strip */
+.emc-active {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory !important;
+    -webkit-overflow-scrolling: touch !important;
+    scroll-behavior: smooth !important;
+    gap: var(--emc-gap, 0) !important;
+    padding: 0 !important;
+}
+
+/* Each slide — respect editor width, only add snap behavior */
+.emc-active > * {
+    flex-shrink: 0 !important;
+    scroll-snap-align: start !important;
+    scroll-snap-stop: always !important;
+    box-sizing: border-box !important;
+}
+
+
+/* Instant jumps (JS adds .emc-no-anim while it repositions the strip):
+   the strip declares scroll-behavior:smooth, which would animate them. */
+.emc-active.emc-no-anim {
+    scroll-behavior: auto !important;
+}
+
+
+/* ── Mouse drag-to-scroll ─────────────────────────────── */
+.emc-active.emc-draggable {
+    cursor: grab !important;
+}
+.emc-active.emc-dragging {
+    cursor: grabbing !important;
+    /* Disable snap while dragging so the strip follows the pointer smoothly;
+       JS snaps to the nearest slide on release. */
+    scroll-snap-type: none !important;
+    scroll-behavior: auto !important;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+}
+.emc-active.emc-dragging * {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    -webkit-user-drag: none !important;
+}
+
+/* Hide scrollbar */
+.emc-active::-webkit-scrollbar {
+    display: none !important;
+}
+.emc-active {
+    -ms-overflow-style: none !important;
+    scrollbar-width: none !important;
+}
+
+/* ── Arrows ───────────────────────────────────────────── */
+.emc-container .emc-arrow {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: absolute !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: var(--emc-arrow-size, 35px) !important;
+    height: var(--emc-arrow-size, 35px) !important;
+    cursor: pointer !important;
+    z-index: var(--emc-arrow-zindex, 10) !important;
+    opacity: var(--emc-arrow-opacity, 0.8) !important;
+    pointer-events: auto !important;
+    background: var(--emc-arrow-bg, #333) !important;
+    border: none !important;
+    border-radius: var(--emc-arrow-radius, 50px) !important;
+    box-sizing: border-box !important;
+    padding: var(--emc-arrow-padding, 0) !important;
+    transition: opacity 0.3s ease !important;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.emc-container .emc-arrow.emc-left {
+    left: var(--emc-arrow-offset, 0) !important;
+}
+.emc-container .emc-arrow.emc-right {
+    right: var(--emc-arrow-offset, 0) !important;
+}
+
+.emc-arrow svg {
+    width: var(--emc-arrow-icon-size, 60%) !important;
+    height: var(--emc-arrow-icon-size, 60%) !important;
+    fill: none !important;
+    stroke: var(--emc-arrow-color, #fff) !important;
+    stroke-width: 2.5 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+    display: block !important;
+}
+
+.emc-arrow:hover {
+    opacity: 1 !important;
+}
+
+
+/* ── Dots ─────────────────────────────────────────────── */
+.emc-container .emc-dots {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: var(--emc-dot-spacing, 6px) !important;
+    margin-top: var(--emc-dot-bottom, 15px) !important;
+    padding: 0 !important;
+    list-style: none !important;
+}
+
+.emc-dot {
+    width: var(--emc-dot-size, 10px) !important;
+    height: var(--emc-dot-size, 10px) !important;
+    border-radius: 50% !important;
+    background: var(--emc-dot-color, #ccc) !important;
+    border: none !important;
+    padding: 0 !important;
+    cursor: pointer !important;
+    transition: background 0.3s ease, transform 0.3s ease !important;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.emc-dot.active {
+    background: var(--emc-dot-active, #333) !important;
+    transform: scale(1.25) !important;
+}
+
+
+/* ── Desktop: hide everything generated ───────────────── */
+@media (min-width: 2561px) {
+    /* Fallback: extremely large screen, keep hidden */
+    .emc-arrow, .emc-dots { display: none !important; }
+}
+
+
+/* =====================================================
+   ELEMENTOR NESTED TABS (.e-n-tabs)
+   A carousel inside a tab panel gets wrapped in .emc-container, which
+   breaks the direct-child rule Elementor hides closed panels with:
+       .e-n-tabs-content > .e-con:not(.e-active) { display: none }
+   Left alone the closed panel keeps rendering, and since
+   .e-n-tabs-content is a flex row it lands next to the open one and
+   spills off the side of the screen. JS mirrors the panel's e-active
+   state onto the wrapper as .emc-tab-hidden; this is the other half.
+
+   The wrapper is hidden rather than the panel inside it so the arrows
+   and dots go away with it - hiding only the panel would leave the
+   chrome of a closed tab floating over the open one.
+   ===================================================== */
+.e-n-tabs-content > .emc-container.emc-tab-hidden {
+    display: none !important;
+}
+
